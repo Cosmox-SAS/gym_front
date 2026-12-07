@@ -109,6 +109,7 @@ import { ref, computed, onMounted } from 'vue'
 import api from '@/axios'
 import { BaseSelect, BaseInput, BaseButton, BaseCard, BaseBadge } from '@/components/ui'
 import { formatAppDateTime } from '@/lib/dates'
+import { normalizeSearch, matchesSearch } from '@/lib/search'
 import {
   ArrowLeft,
   Search,
@@ -140,11 +141,9 @@ const filterStatus = ref('')
 
 const filtered = computed(() => {
   return logs.value.filter(log => {
-    const name  = log.member?.name?.toLowerCase() ?? ''
-    const id    = log.member?.identification?.toLowerCase() ?? ''
-    const query = search.value.toLowerCase()
+    const query = normalizeSearch(search.value)
 
-    const matchSearch = !query || name.includes(query) || id.includes(query)
+    const matchSearch = !query || matchesSearch(log.member?.name, query) || matchesSearch(log.member?.identification, query)
     const matchMethod = !filterMethod.value || log.method === filterMethod.value
     const matchStatus = !filterStatus.value || log.status === filterStatus.value
 
