@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { ChevronDown, X } from 'lucide-vue-next'
+import { matchesSearch } from '@/lib/search'
 
 defineOptions({ inheritAttrs: false })
 
@@ -58,8 +59,7 @@ const selectedLabel = computed(() => selectedOption.value?.label ?? '')
 
 const filteredOptions = computed(() => {
   if (!props.searchable || !searchText.value) return normalizedOptions.value
-  const lower = searchText.value.toLowerCase()
-  return normalizedOptions.value.filter((o) => o.label.toLowerCase().includes(lower))
+  return normalizedOptions.value.filter((o) => matchesSearch(o.label, searchText.value))
 })
 
 watch(

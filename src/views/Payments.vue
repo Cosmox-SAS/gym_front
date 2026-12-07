@@ -209,6 +209,7 @@ import api from "@/axios";
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
 import { formatAppDateTime } from "@/lib/dates";
+import { normalizeSearch, matchesSearch } from "@/lib/search";
 import {
   Home,
   Plus,
@@ -465,11 +466,9 @@ const seleccionarMiembro = (miembro) => {
 };
 
 const miembrosFiltrados = computed(() => {
-  const term = busqueda.value.toLowerCase();
+  const term = normalizeSearch(busqueda.value);
   if (!term) return [];
-  return miembros.value.filter(
-    (m) => m.name.toLowerCase().includes(term) || (m.email || "").toLowerCase().includes(term),
-  );
+  return miembros.value.filter((m) => matchesSearch(m.name, term) || matchesSearch(m.email, term));
 });
 
 const formatCurrency = (val) =>

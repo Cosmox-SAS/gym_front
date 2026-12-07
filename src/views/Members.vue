@@ -90,7 +90,7 @@
         <input
           v-model="busqueda"
           type="text"
-          placeholder="Buscar por nombre o teléfono..."
+          placeholder="Buscar por nombre, teléfono o cédula..."
           class="field-input pl-10"
         />
       </div>
@@ -369,6 +369,7 @@ import { formatAppDate } from "@/lib/dates";
 import { SWAL_COLORS } from "@/lib/colors";
 import { isValidWhatsAppPhone } from "@/lib/whatsapp";
 import { isBirthdayToday, isBirthdayThisMonth, birthdayNoticeLabel } from "@/lib/birthdays";
+import { normalizeSearch, matchesSearch, digitsOnly } from "@/lib/search";
 import {
   Home,
   UserPlus,
@@ -562,12 +563,15 @@ const abrirPagar = (member) => {
 };
 
 const miembrosFiltrados = computed(() => {
-  const term = busqueda.value.trim().toLowerCase();
+  const term = normalizeSearch(busqueda.value);
+  const termDigits = digitsOnly(term);
   const filtered = members.value.filter((m) => {
     const memberStatus = m.memberships?.[0]?.status;
-    const matchesSearch =
-      m.name.toLowerCase().includes(term) || (m.phone || "").includes(term);
-    if (!matchesSearch) return false;
+    const found =
+      matchesSearch(m.name, term) ||
+      (termDigits !== "" &&
+        (digitsOnly(m.phone).includes(termDigits) || digitsOnly(m.identification).includes(termDigits)));
+    if (!found) return false;
 
     if (!term && memberStatus === "cancelled") return false;
 
