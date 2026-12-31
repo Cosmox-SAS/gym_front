@@ -193,7 +193,10 @@ async function fetchNotifications(page = 1) {
   } catch (e: any) {
     if (current !== requestId) return
     console.error(e)
+    // Sin datos válidos: los contadores y la paginación no deben mostrar la búsqueda anterior.
     notifications.value = []
+    summary.value = { sent: 0, failed: 0, pending: 0 }
+    meta.value = null
     loadError.value = e?.response?.status === 422
       ? 'Revisa las fechas: "Hasta" no puede ser anterior a "Desde".'
       : 'No se pudo cargar el historial de recordatorios.'
