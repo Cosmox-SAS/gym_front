@@ -130,6 +130,13 @@ const router = createRouter({
     },
 
     {
+      path: "/whatsapp-reminders",
+      name: "WhatsAppReminders",
+      component: () => import("@/views/WhatsAppReminders.vue"),
+      meta: { requiresAuth: true },
+    },
+
+    {
       path: "/kiosko/:gimnasioId?",
       name: "FingerprintKiosk",
       component: () => import("@/views/FingerprintKiosk.vue"),
